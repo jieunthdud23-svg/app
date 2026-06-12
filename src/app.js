@@ -58,6 +58,25 @@ function formatDate(value) {
   return new Intl.DateTimeFormat("ko-KR", { year: "numeric", month: "long", day: "numeric" }).format(date);
 }
 
+function isGitHubPages() {
+  return location.hostname.endsWith(".github.io");
+}
+
+function publicShareUrl(shareId) {
+  if (isGitHubPages()) {
+    const baseUrl = new URL(".", document.baseURI);
+    baseUrl.hash = `emergency=${encodeURIComponent(shareId)}`;
+    return baseUrl.href;
+  }
+  return `${location.origin}/emergency/${encodeURIComponent(shareId)}`;
+}
+
+function publicShareId() {
+  const hashMatch = location.hash.match(/^#emergency=([a-zA-Z0-9_-]+)$/);
+  if (hashMatch) return hashMatch[1];
+  return location.pathname.match(/^\/emergency\/([a-zA-Z0-9_-]+)\/?$/)?.[1] || null;
+}
+
 function toast(message, type = "normal") {
   const item = document.createElement("div");
   item.className = `toast ${type === "error" ? "error" : ""}`;
@@ -292,7 +311,7 @@ function prescriptionCard(item) {
 
 function renderQr() {
   const shareId = state.profile?.shareId;
-  const shareUrl = shareId ? `${location.origin}/emergency/${shareId}` : "";
+  const shareUrl = shareId ? publicShareUrl(shareId) : "";
   return shell(`
     <section class="page-head"><div><h1>응급 QR 카드</h1><p>구급대원이나 의료진이 QR을 스캔하면 핵심 정보만 확인할 수 있습니다.</p></div></section>
     <div class="qr-layout">
@@ -424,7 +443,7 @@ async function handleRecordDelete(type, id) {
 async function createQr() {
   const box = document.querySelector("#qr-box");
   if (!box) return;
-  const url = `${location.origin}/emergency/${state.profile.shareId}`;
+  const url = publicShareUrl(state.profile.shareId);
   try {
     const { default: QRCode } = await import("https://cdn.jsdelivr.net/npm/qrcode@1.5.4/+esm");
     box.textContent = "";
@@ -481,9 +500,9 @@ async function renderPublicPage(shareId) {
 async function start() {
   try {
     state.service = await initializeService();
-    const publicMatch = location.pathname.match(/^\/emergency\/([a-zA-Z0-9_-]+)\/?$/);
-    if (publicMatch) {
-      await renderPublicPage(publicMatch[1]);
+    const shareId = publicShareId();
+    if (shareId) {
+      await renderPublicPage(shareId);
       return;
     }
     observeAuth(async (user) => {

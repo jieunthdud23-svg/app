@@ -30,6 +30,15 @@ Firebase 웹 설정값은 클라이언트 식별 정보이며 비밀키가 아�
 4. `.env.example`의 환경변수를 Vercel Project Settings에 등록합니다.
 5. 배포 후 Firebase Authentication > Settings > Authorized domains에 Vercel 도메인을 추가합니다.
 
+## GitHub Pages에서 미리보기
+
+1. GitHub 저장소의 `Settings > Pages`로 이동합니다.
+2. `Deploy from a branch`를 선택합니다.
+3. Branch는 `main`, 폴더는 `/(root)`를 선택하고 저장합니다.
+4. 배포가 완료되면 표시되는 `https://아이디.github.io/저장소이름/` 주소로 접속합니다.
+
+GitHub Pages에는 서버 환경변수와 API 기능이 없으므로 데모 모드로 열립니다. Firebase 실데이터 연결은 Vercel 배포 주소에서 작동합니다.
+
 ## 로컬 확인
 
 정적 웹 서버로 폴더를 열면 Firebase 설정이 없을 때 자동으로 데모 모드가 됩니다. 배포 주소 뒤에 `?demo=1`을 붙여도 데모 모드를 강제로 사용할 수 있습니다.

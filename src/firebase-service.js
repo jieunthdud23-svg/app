@@ -66,8 +66,10 @@ function setDemoData(data) {
 
 async function loadConfig() {
   try {
-    const response = await fetch("/api/firebase-config", { cache: "no-store" });
+    const response = await fetch(new URL("api/firebase-config", document.baseURI), { cache: "no-store" });
     if (!response.ok) return null;
+    const contentType = response.headers.get("content-type") || "";
+    if (!contentType.includes("application/json")) return null;
     const config = await response.json();
     return config?.apiKey && config?.databaseURL ? config : null;
   } catch {
